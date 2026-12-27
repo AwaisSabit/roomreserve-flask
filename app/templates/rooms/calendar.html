@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }} calendar{% endblock %}
+{% block content %}
+<h1>{{ room.name }} — {{ day.strftime('%A %d %B %Y') }}</h1>
+<p class="muted">{{ room.location }} · seats {{ room.capacity }} ·
+  working day shown 08:00–18:00</p>
+<p>
+  <a href="?date={{ prev_day.isoformat() }}">← Previous day</a> ·
+  <a href="?date={{ next_day.isoformat() }}">Next day →</a> ·
+  <a href="{{ url_for('main.booking_new', room_id=room.id) }}">Book this room</a>
+</p>
+<div class="timeline">
+{% for block in blocks %}
+  <div class="block block-{{ block.kind }}">
+    <strong>{{ block.start.strftime('%H:%M') }}–{{ block.end.strftime('%H:%M') }}</strong>
+    {% if block.kind == 'booked' %}
+      Booked — {{ block.booking.title }} ({{ block.booking.organiser.name }},
+      {{ block.booking.attendees }} people)
+    {% else %}
+      Free
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endblock %}
