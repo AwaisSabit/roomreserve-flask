@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ booking.title }}{% endblock %}
+{% block content %}
+<h1>{{ booking.title }}</h1>
+<p><span class="badge badge-{{ booking.status }}">{{ booking.status }}</span>
+{% if booking.series_id %}<span class="badge">series · {{ series_count }} confirmed occurrence(s)</span>{% endif %}</p>
+<table>
+  <tbody>
+    <tr><th>Room</th><td>{{ booking.room.name }} ({{ booking.room.location }})</td></tr>
+    <tr><th>Organiser</th><td>{{ booking.organiser.name }}</td></tr>
+    <tr><th>When</th><td>{{ booking.start.strftime('%A %d %B %Y %H:%M') }} –
+        {{ booking.end.strftime('%H:%M') }} ({{ booking.duration_minutes }} minutes)</td></tr>
+    <tr><th>Attendees</th><td>{{ booking.attendees }} of {{ booking.room.capacity }} seats</td></tr>
+    <tr><th>Notes</th><td>{{ booking.notes or '—' }}</td></tr>
+  </tbody>
+</table>
+{% if booking.status == 'confirmed' %}
+<p style="margin-top:1rem">
+  <a class="button" href="{{ url_for('main.booking_edit', booking_id=booking.id) }}">Edit booking</a>
+</p>
+<form method="post" action="{{ url_for('main.booking_cancel', booking_id=booking.id) }}"
+      data-confirm="Cancel this booking?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="danger">Cancel this booking</button>
+</form>
+{% if booking.series_id %}
+<form method="post" action="{{ url_for('main.booking_cancel_series', booking_id=booking.id) }}"
+      data-confirm="Cancel the whole series?" style="margin-top:.6rem">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="danger">Cancel whole series</button>
+</form>
+{% endif %}
+{% endif %}
+<p><a href="{{ url_for('main.bookings') }}">Back to bookings</a></p>
+{% endblock %}
