@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="name">Room name</label>
+    <input id="name" name="name" required value="{{ room.name or '' }}"></div>
+  <div class="field"><label for="location">Location / floor</label>
+    <input id="location" name="location" value="{{ room.location or '' }}"
+           placeholder="Lahore office, Floor 2"></div>
+  <div class="field"><label for="capacity">Capacity (seats)</label>
+    <input id="capacity" name="capacity" type="number" min="1" required value="{{ room.capacity }}"></div>
+  <fieldset class="field"><legend>Features</legend>
+    <div class="checkbox-grid">
+    {% for f in features %}
+      <label><input type="checkbox" name="features" value="{{ f }}"
+        {% if room.has_feature(f) %}checked{% endif %}> {{ f }}</label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <div class="field"><label><input type="checkbox" name="is_active"
+    {% if room.is_active %}checked{% endif %}> Active (can be booked)</label></div>
+  <button type="submit">Save room</button>
+  <a class="button secondary" href="{{ url_for('main.rooms') }}">Back to rooms</a>
+</form>
+{% if room.id %}
+<form method="post" action="{{ url_for('main.room_delete', room_id=room.id) }}"
+      data-confirm="Delete this room permanently?" style="margin-top:1.5rem">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" class="danger">Delete room</button>
+</form>
+{% endif %}
+{% endblock %}
