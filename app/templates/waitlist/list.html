@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Waitlist{% endblock %}
+{% block content %}
+<h1>My waitlist requests</h1>
+<p><a class="button" href="{{ url_for('main.waitlist_join') }}">Join a waitlist</a></p>
+{% if entries %}
+<table>
+  <thead><tr><th>When</th><th>Title</th><th>Room</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+    <tr>
+      <td>{{ e.start.strftime('%a %d %b %Y %H:%M') }}–{{ e.end.strftime('%H:%M') }}</td>
+      <td>{{ e.title }}</td><td>{{ e.room.name }}</td>
+      <td><span class="badge badge-{{ e.status }}">{{ e.status }}</span>
+        {% if e.status == 'waiting' %} position {{ e.position }}{% endif %}
+        {% if e.status == 'promoted' and e.notified %} · promoted, you were notified here{% endif %}
+      </td>
+      <td>{% if e.status == 'waiting' %}
+        <form method="post" action="{{ url_for('main.waitlist_leave', entry_id=e.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="secondary">Leave</button>
+        </form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">You are not on any waitlist. When a room is busy at your time,
+  join its waitlist and you will be promoted automatically if the slot frees up.</p>
+{% endif %}
+{% endblock %}

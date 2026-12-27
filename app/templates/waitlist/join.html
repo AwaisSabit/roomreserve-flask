@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Join waitlist{% endblock %}
+{% block content %}
+<h1>Join a waitlist</h1>
+<p class="muted">For a slot that is already booked. If the booking is cancelled
+  and your whole slot becomes free, you are promoted to a confirmed booking
+  automatically and told here in the app.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="title">Meeting title</label>
+    <input id="title" name="title" required></div>
+  <div class="field"><label for="room_id">Room</label>
+    <select id="room_id" name="room_id" required>
+      {% for room in rooms %}
+      <option value="{{ room.id }}">{{ room.name }} — seats {{ room.capacity }}</option>
+      {% endfor %}
+    </select></div>
+  <div class="field"><label for="attendees">Attendees</label>
+    <input id="attendees" name="attendees" type="number" min="1" required value="2"></div>
+  <div class="field"><label for="start">Starts</label>
+    <input id="start" name="start" type="datetime-local" required></div>
+  <div class="field"><label for="end">Ends</label>
+    <input id="end" name="end" type="datetime-local" required></div>
+  <button type="submit">Join waitlist</button>
+</form>
+{% endblock %}
