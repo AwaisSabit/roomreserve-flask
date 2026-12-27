@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block content %}
+<h1>Rooms</h1>
+{% if g.user.is_admin %}<p><a class="button" href="{{ url_for('main.room_new') }}">Add room</a></p>{% endif %}
+<form class="filters" method="get" role="search">
+  <div class="field"><label for="q">Search name or location</label>
+    <input id="q" name="q" value="{{ search }}"></div>
+  <div class="field"><label for="capacity">Minimum seats</label>
+    <input id="capacity" name="capacity" type="number" min="1" value="{{ min_capacity }}"></div>
+  <div class="field"><label for="feature">Feature</label>
+    <select id="feature" name="feature">
+      <option value="">Any feature</option>
+      {% for f in features %}<option {% if f == feature %}selected{% endif %}>{{ f }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label><input type="checkbox" name="available" value="1"
+    {% if only_available %}checked{% endif %}> Free right now</label></div>
+  <button type="submit">Filter</button>
+</form>
+{% if rooms %}
+<table>
+  <thead><tr><th>Room</th><th>Location</th><th>Seats</th><th>Features</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for room in rooms %}
+    <tr>
+      <td><strong>{{ room.name }}</strong></td><td>{{ room.location }}</td>
+      <td>{{ room.capacity }}</td>
+      <td>{% for f in room.feature_list %}<span class="badge">{{ f }}</span> {% endfor %}</td>
+      <td>{% if room.is_active %}<span class="badge badge-confirmed">Active</span>
+          {% else %}<span class="badge badge-cancelled">Inactive</span>{% endif %}</td>
+      <td>
+        <a href="{{ url_for('main.room_calendar', room_id=room.id) }}">Calendar</a>
+        {% if room.is_active %} · <a href="{{ url_for('main.booking_new', room_id=room.id) }}">Book</a>{% endif %}
+        {% if g.user.is_admin %} · <a href="{{ url_for('main.room_edit', room_id=room.id) }}">Edit</a>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No rooms match those filters.</p>
+{% endif %}
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Rooms pages">
+  {% if page > 1 %}<a href="?page={{ page - 1 }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}<a href="?page={{ page + 1 }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
