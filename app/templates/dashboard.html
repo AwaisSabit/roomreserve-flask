@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Today is {{ today.strftime('%A %d %B %Y') }}.</p>
+
+{% for entry in promoted %}
+<p class="flash flash-success">Good news: your waitlisted request
+  “{{ entry.title }}” in {{ entry.room.name }} was promoted to a confirmed booking.</p>
+{% endfor %}
+
+<section class="cards" aria-label="Headline numbers">
+  <div class="card">
+    <div class="label">Bookings today ({{ today.strftime('%d %b %Y') }})</div>
+    <p class="big">{{ todays|length }}</p>
+    <div class="label">confirmed, all rooms</div>
+  </div>
+  <div class="card">
+    <div class="label">Rooms free right now</div>
+    <p class="big">{{ free_now|length }} of {{ active_rooms }}</p>
+    <div class="label">active rooms with no meeting in progress</div>
+  </div>
+  <div class="card">
+    <div class="label">Utilisation this week ({{ week_start.strftime('%d %b') }} – {{ week_end.strftime('%d %b %Y') }})</div>
+    <p class="big">{{ week_utilisation }}%</p>
+    <div class="label">{{ week_booked_hours }} booked hours across {{ active_rooms }}
+      active rooms in that same week</div>
+  </div>
+  <div class="card">
+    <div class="label">Upcoming bookings</div>
+    <p class="big">{{ upcoming|length }}</p>
+    <div class="label">confirmed, next 7 days</div>
+  </div>
+</section>
+
+<h2>Free right now</h2>
+{% if free_now %}
+<p>{% for room in free_now %}<span class="badge">{{ room.name }} (seats {{ room.capacity }})</span> {% endfor %}</p>
+{% else %}
+<p class="muted">Every active room is busy right now.</p>
+{% endif %}
+
+<h2>Today's bookings</h2>
+{% if todays %}
+<table>
+  <thead><tr><th>Time</th><th>Title</th><th>Room</th><th>Organiser</th><th>People</th></tr></thead>
+  <tbody>
+  {% for b in todays %}
+    <tr><td>{{ b.start.strftime('%H:%M') }}–{{ b.end.strftime('%H:%M') }}</td>
+        <td>{{ b.title }}</td><td>{{ b.room.name }}</td>
+        <td>{{ b.organiser.name }}</td><td>{{ b.attendees }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No bookings today yet. <a href="{{ url_for('main.booking_new') }}">Book a room</a>.</p>
+{% endif %}
+
+<h2>Upcoming (next 7 days)</h2>
+{% if upcoming %}
+<table>
+  <thead><tr><th>When</th><th>Title</th><th>Room</th><th>Organiser</th></tr></thead>
+  <tbody>
+  {% for b in upcoming %}
+    <tr><td>{{ b.start.strftime('%a %d %b %H:%M') }}–{{ b.end.strftime('%H:%M') }}</td>
+        <td>{{ b.title }}</td><td>{{ b.room.name }}</td><td>{{ b.organiser.name }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Nothing coming up in the next 7 days.</p>
+{% endif %}
+{% endblock %}
