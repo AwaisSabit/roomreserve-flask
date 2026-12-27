@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>{% if scope == 'all' %}All bookings{% else %}My bookings{% endif %}</h1>
+<p>
+  <a class="button" href="{{ url_for('main.booking_new') }}">New booking</a>
+  {% if g.user.is_admin %}
+    {% if scope == 'all' %}<a href="?scope=mine">Show only mine</a>
+    {% else %}<a href="?scope=all">Show all (admin)</a>{% endif %}
+  {% endif %}
+</p>
+<form class="filters" method="get">
+  <input type="hidden" name="scope" value="{{ scope }}">
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      <option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+      <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+    </select></div>
+  <button type="submit">Filter</button>
+</form>
+{% if pagination.items %}
+<table>
+  <thead><tr><th>When</th><th>Title</th><th>Room</th><th>People</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for b in pagination.items %}
+    <tr>
+      <td>{{ b.start.strftime('%a %d %b %Y %H:%M') }}–{{ b.end.strftime('%H:%M') }}</td>
+      <td>{{ b.title }}{% if b.series_id %} <span class="badge">series</span>{% endif %}</td>
+      <td>{{ b.room.name }}</td><td>{{ b.attendees }}</td>
+      <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+      <td><a href="{{ url_for('main.booking_detail', booking_id=b.id) }}">Details</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No bookings found.</p>
+{% endif %}
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Bookings pages">
+  {% if pagination.has_prev %}<a href="?scope={{ scope }}&status={{ status }}&page={{ pagination.prev_num }}">Previous</a>{% endif %}
+  <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a href="?scope={{ scope }}&status={{ status }}&page={{ pagination.next_num }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
