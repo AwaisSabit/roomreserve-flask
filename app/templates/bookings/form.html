@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="title">Meeting title</label>
+    <input id="title" name="title" required value="{{ booking.title if booking else '' }}"></div>
+  <div class="field"><label for="room_id">Room</label>
+    <select id="room_id" name="room_id" required>
+      {% for room in rooms %}
+      <option value="{{ room.id }}" {% if room.id == preselect %}selected{% endif %}>
+        {{ room.name }} — seats {{ room.capacity }} ({{ room.location }})</option>
+      {% endfor %}
+    </select></div>
+  <div class="field"><label for="attendees">Attendees</label>
+    <input id="attendees" name="attendees" type="number" min="1" required
+           value="{{ booking.attendees if booking else 2 }}"></div>
+  <div class="field"><label for="start">Starts</label>
+    <input id="start" name="start" type="datetime-local" required
+           value="{{ booking.start.strftime('%Y-%m-%dT%H:%M') if booking else '' }}"></div>
+  <div class="field"><label for="end">Ends</label>
+    <input id="end" name="end" type="datetime-local" required
+           value="{{ booking.end.strftime('%Y-%m-%dT%H:%M') if booking else '' }}"></div>
+  <div class="field"><label for="notes">Notes (optional)</label>
+    <textarea id="notes" name="notes" rows="3">{{ booking.notes if booking else '' }}</textarea></div>
+  {% if not booking %}
+  <div class="field"><label for="frequency">Repeat</label>
+    <select id="frequency" name="frequency">
+      <option value="none">Does not repeat</option>
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+    </select></div>
+  <div id="recurring-options">
+    <div class="field"><label for="count">Number of occurrences (or use until date)</label>
+      <input id="count" name="count" type="number" min="1" max="52" placeholder="e.g. 4"></div>
+    <div class="field"><label for="until">Repeat until (inclusive)</label>
+      <input id="until" name="until" type="date"></div>
+    <p class="muted">Occurrences that clash with an existing booking are skipped
+      and reported; the rest of the series is still created.</p>
+  </div>
+  {% endif %}
+  <button type="submit">Save booking</button>
+  <a class="button secondary" href="{{ url_for('main.bookings') }}">Back to bookings</a>
+</form>
+<p class="muted">Room busy at your time? <a href="{{ url_for('main.waitlist_join') }}">Join the waitlist</a>
+  or <a href="{{ url_for('main.availability') }}">find another room</a>.</p>
+{% endblock %}
