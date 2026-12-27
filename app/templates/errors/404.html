@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<h1>404 — Page not found</h1>
+<p class="muted">That page does not exist.</p>
+<p><a href="{{ url_for('main.dashboard') }}">Back to the dashboard</a></p>
+{% endblock %}
