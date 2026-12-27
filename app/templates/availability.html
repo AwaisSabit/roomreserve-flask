@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Find a room{% endblock %}
+{% block content %}
+<h1>Find a free room</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="start">From</label>
+    <input id="start" name="start" type="datetime-local" required value="{{ form.start }}"></div>
+  <div class="field"><label for="end">Until</label>
+    <input id="end" name="end" type="datetime-local" required value="{{ form.end }}"></div>
+  <div class="field"><label for="capacity">Minimum seats</label>
+    <input id="capacity" name="capacity" type="number" min="1" value="{{ form.capacity }}"></div>
+  <div class="field"><label for="feature">Feature needed</label>
+    <select id="feature" name="feature">
+      <option value="">Any feature</option>
+      {% for f in features %}<option {% if f == form.feature %}selected{% endif %}>{{ f }}</option>{% endfor %}
+    </select></div>
+  <button type="submit">Search</button>
+</form>
+{% if searched %}
+<h2>Free rooms for that window</h2>
+{% if results %}
+<table>
+  <thead><tr><th>Room</th><th>Location</th><th>Seats</th><th>Features</th><th></th></tr></thead>
+  <tbody>
+  {% for room in results %}
+    <tr><td><strong>{{ room.name }}</strong></td><td>{{ room.location }}</td>
+      <td>{{ room.capacity }}</td>
+      <td>{% for f in room.feature_list %}<span class="badge">{{ f }}</span> {% endfor %}</td>
+      <td><a href="{{ url_for('main.booking_new', room_id=room.id) }}">Book</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No active room is free for the whole window with those needs.
+  Try a shorter window, or <a href="{{ url_for('main.waitlist_join') }}">join a waitlist</a>.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

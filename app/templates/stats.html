@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Stats{% endblock %}
+{% block content %}
+<h1>Room usage stats</h1>
+<p class="muted">Room utilisation below covers {{ window_start.strftime('%d %b %Y') }} –
+  {{ window_end.strftime('%d %b %Y') }} (the last 28 days) and assumes a
+  10-hour working day. Inactive rooms are listed but excluded from their own
+  utilisation denominator.</p>
+
+<section class="cards">
+  <div class="card"><div class="label">Total bookings (all time)</div>
+    <p class="big">{{ total_bookings }}</p>
+    <div class="label">{{ confirmed }} confirmed · {{ cancelled }} cancelled</div></div>
+  <div class="card"><div class="label">Cancellation rate (all time)</div>
+    <p class="big">{{ cancellation_rate }}%</p>
+    <div class="label">cancelled share of all bookings ever made</div></div>
+</section>
+
+<h2>Utilisation per room (last 28 days)</h2>
+<table>
+  <thead><tr><th>Room</th><th>Status</th><th>Booked hours</th><th>Utilisation</th><th>Bookings</th></tr></thead>
+  <tbody>
+  {% for row in room_rows %}
+    <tr><td>{{ row.room.name }}</td>
+      <td>{% if row.room.is_active %}Active{% else %}Inactive{% endif %}</td>
+      <td>{{ row.booked_hours }}</td><td>{{ row.utilisation }}%</td>
+      <td>{{ row.bookings }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Busiest start hours (all confirmed bookings)</h2>
+{% if busiest %}
+<table><thead><tr><th>Hour</th><th>Bookings starting</th></tr></thead><tbody>
+{% for hour, count in busiest %}
+  <tr><td>{{ '%02d:00'|format(hour) }}</td><td>{{ count }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No confirmed bookings yet.</p>{% endif %}
+
+<h2>Confirmed bookings per week (last 4 weeks)</h2>
+<table><thead><tr><th>Week starting</th><th>Bookings</th></tr></thead><tbody>
+{% for week_start, count in per_week %}
+  <tr><td>{{ week_start.strftime('%d %b %Y') }}</td><td>{{ count }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endblock %}
